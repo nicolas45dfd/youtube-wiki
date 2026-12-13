@@ -1,192 +1,937 @@
 
-
-
 <!doctype html>
 <html lang="ro">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YouTube Wiki — by Nicolas Gáspár</title>
 <style>
 :root{--bg:#f4f6fb;--panel:#fff;--text:#172033;--muted:#667085;--accent:#6558d3;--line:#e5e7ef}
 [data-theme=dark]{--bg:#11131a;--panel:#1b1e29;--text:#f4f5fb;--muted:#a5adbf;--line:#303546}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}
 header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px max(20px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:21px;margin:0}main{max-width:1050px;margin:28px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+h1{font-size:21px;margin:0}
+main{max-width:1050px;margin:28px auto;padding:0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
 input,textarea,select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
-input,textarea{width:100%;margin:5px 0 12px}textarea{min-height:100px;resize:vertical}button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:white;font-weight:650}button.secondary{background:transparent;color:var(--text);border-color:var(--line)}button.danger{background:#c03945;border-color:#c03945}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.muted{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:transparent;color:var(--text);border-color:var(--line)}.tabs button.active{background:var(--accent);color:white}
-.item{border-top:1px solid var(--line);padding:15px 0}.item:first-child{border:0}.item h3{margin:0 0 5px}.item img,.article-cover{max-width:100%;max-height:300px;object-fit:cover;border-radius:12px}.article-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.error{color:#d04444}.success{color:#16834b}
-.modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:22px}.modal h2{margin-top:0}.modal img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:12px;margin:12px 0}
+input,textarea{width:100%;margin:5px 0 12px}
+textarea{min-height:100px;resize:vertical}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:white;font-weight:650}
+button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+button.danger{background:#c03945;border-color:#c03945}
+button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--text);border-color:var(--line)}
+.tabs button.active{background:var(--accent);color:white}
+.item{border-top:1px solid var(--line);padding:15px 0}
+.item:first-child{border:0}
+.item h3{margin:0 0 5px}
+.item img,.article-cover{max-width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+.article-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.error{color:#d04444}
+.success{color:#16834b}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:22px}
+.modal h2{margin-top:0}
+.modal img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:12px;margin:12px 0}
 footer{text-align:center;padding:35px;color:var(--muted)}
 .post-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 3px 12px #00000008}
-.post-meta{color:var(--muted);font-size:13px;margin:2px 0 10px}.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
-.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.like-btn{background:transparent;color:var(--text);border:1px solid var(--line)}.like-btn.liked{color:#e04465;border-color:#e04465;background:#e0446510}
-.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.comment{padding:9px 11px;background:var(--bg);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}
-.comment-form{display:flex;gap:8px;align-items:center;margin-top:10px}.comment-form input{margin:0;flex:1;min-width:0}.comment-form button{flex:0 0 auto}
-.voice-panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--bg)}.voice-panel textarea{min-height:90px}.voice-controls{display:flex;gap:8px;flex-wrap:wrap}.voice-controls button{flex:0 0 auto}.voice-panel select{width:100%;margin:4px 0 10px}.voice-status{font-size:13px;color:var(--muted);margin:8px 0 0}
-@media(max-width:520px){.comment-form{align-items:stretch}.comment-form button{padding-left:10px;padding-right:10px}.post-card{padding:14px}.voice-controls button{flex:1}}
+.post-meta{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.like-btn{background:transparent;color:var(--text);border:1px solid var(--line)}
+.like-btn.liked{color:#e04465;border-color:#e04465;background:#e0446510}
+.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.comment{padding:9px 11px;background:var(--bg);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:8px;align-items:center;margin-top:10px}
+.comment-form input{margin:0;flex:1;min-width:0}
+.comment-form button{flex:0 0 auto}
+.audio-panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--bg)}
+.audio-panel audio{display:block;width:100%;margin:10px 0}
+.audio-request{background:transparent;color:var(--text);border:1px solid var(--line)}
+.request-card{padding:14px;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.request-card p{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:520px){.comment-form{align-items:stretch}.comment-form button{padding-left:10px;padding-right:10px}.post-card{padding:14px}}
 </style>
 </head>
 <body>
-<header><h1>📚 YouTube Wiki</h1><div class="row" style="flex:0 1 auto"><span id="who" class="muted">Neautentificat</span><select id="theme" aria-label="Temă"><option value="light">Alb</option><option value="blue">Albastru</option><option value="green">Verde</option><option value="pink">Roz</option><option value="dark">Întunecat</option></select><button id="logout" class="secondary hidden">Ieșire</button></div></header>
+
+<header>
+<h1>📚 YouTube Wiki</h1>
+<div class="row" style="flex:0 1 auto">
+<span id="who" class="muted">Neautentificat</span>
+<select id="theme" aria-label="Temă">
+<option value="light">Alb</option>
+<option value="blue">Albastru</option>
+<option value="green">Verde</option>
+<option value="pink">Roz</option>
+<option value="dark">Întunecat</option>
+</select>
+<button id="logout" class="secondary hidden">Ieșire</button>
+</div>
+</header>
+
 <main>
 <section id="auth" class="panel">
-<h2>Bine ai venit!</h2><p class="muted">Autentifică-te sau creează un cont pentru a vedea comunitatea.</p>
-<div class="row"><div><h3>Conectare</h3><label>Email</label><input id="loginEmail" type="email"><label>Parolă</label><input id="loginPass" type="password"><button id="login">Conectare</button></div>
-<div><h3>Cont nou</h3><label>Nume utilizator</label><input id="regName"><label>Email</label><input id="regEmail" type="email"><label>Parolă</label><input id="regPass" type="password"><button id="register">Înregistrare</button></div></div><p id="authMsg" class="muted"></p>
+<h2>Bine ai venit!</h2>
+<p class="muted">Autentifică-te sau creează un cont pentru a vedea comunitatea.</p>
+<div class="row">
+<div>
+<h3>Conectare</h3>
+<label>Email</label>
+<input id="loginEmail" type="email">
+<label>Parolă</label>
+<input id="loginPass" type="password">
+<button id="login">Conectare</button>
+</div>
+<div>
+<h3>Cont nou</h3>
+<label>Nume utilizator</label>
+<input id="regName">
+<label>Email</label>
+<input id="regEmail" type="email">
+<label>Parolă</label>
+<input id="regPass" type="password">
+<button id="register">Înregistrare</button>
+</div>
+</div>
+<p id="authMsg" class="muted"></p>
 </section>
+
 <section id="app" class="hidden">
-<div class="panel"><div class="tabs"><button class="active" data-tab="wiki">Enciclopedie</button><button data-tab="community">Comunitate</button><button data-tab="admin" id="adminTab" class="hidden">Administrare</button><button data-tab="members" id="membersTab" class="hidden">Gestionare membri</button></div></div>
-<section id="wiki" class="panel"><h2>Enciclopedia YouTuberilor</h2><div id="articles" class="muted">Se încarcă…</div></section>
-<section id="community" class="panel"><h2>Comunitate</h2><textarea id="postText" placeholder="Scrie o postare..."></textarea><button id="publish">Publică</button><p id="postMsg" class="muted"></p><div id="posts"></div></section>
-<section id="admin" class="panel hidden"><h2>Administrare articole</h2><p class="muted">Doar OWNER și ADMIN pot publica și șterge articole.</p><label>Numele YouTuberului</label><input id="articleTitle"><label>Imagine de copertă</label><input id="articleImageFile" type="file" accept="image/*"><p class="muted">Alege o fotografie din telefon sau calculator. Imaginea va fi salvată online în spațiul Supabase.</p><img id="imagePreview" class="hidden" alt="Previzualizare imagine" style="max-width:220px;max-height:160px;object-fit:cover;margin:4px 0 12px"><label>Începutul</label><textarea id="beginning"></textarea><label>Ce l-a făcut viral</label><textarea id="viral"></textarea><label>Căderea</label><textarea id="fall"></textarea><label>Prezentul</label><textarea id="present"></textarea><button id="saveArticle">Salvează articolul</button><p id="articleMsg" class="muted"></p></section>
-<section id="members" class="panel hidden"><h2>Gestionare membri</h2><p class="muted" id="rankHelp"></p><div id="membersList">Se încarcă membrii…</div><p id="membersMsg" class="muted"></p></section>
+<div class="panel">
+<div class="tabs">
+<button class="active" data-tab="wiki">Enciclopedie</button>
+<button data-tab="community">Comunitate</button>
+<button data-tab="admin" id="adminTab" class="hidden">Administrare</button>
+<button data-tab="members" id="membersTab" class="hidden">Gestionare membri</button>
+<button data-tab="voiceRequestsTab" id="voiceRequestsTab" class="hidden">Solicitări voce</button>
+</div>
+</div>
+
+<section id="wiki" class="panel">
+<h2>Enciclopedia YouTuberilor</h2>
+<div id="articles" class="muted">Se încarcă…</div>
+</section>
+
+<section id="community" class="panel hidden">
+<h2>Comunitate</h2>
+<textarea id="postText" placeholder="Scrie o postare..."></textarea>
+<button id="publish">Publică</button>
+<p id="postMsg" class="muted"></p>
+<div id="posts"></div>
+</section>
+
+<section id="admin" class="panel hidden">
+<h2>Administrare articole</h2>
+<p class="muted">Doar OWNER, CO-FONDATOR și ADMIN pot publica și șterge articole.</p>
+<label>Numele YouTuberului</label>
+<input id="articleTitle">
+<label>Imagine de copertă</label>
+<input id="articleImageFile" type="file" accept="image/*">
+<p class="muted">Imaginea va fi salvată online în Supabase.</p>
+<img id="imagePreview" class="hidden" alt="Previzualizare imagine" style="max-width:220px;max-height:160px;object-fit:cover;margin:4px 0 12px">
+<label>Începutul</label>
+<textarea id="beginning"></textarea>
+<label>Ce l-a făcut viral</label>
+<textarea id="viral"></textarea>
+<label>Căderea</label>
+<textarea id="fall"></textarea>
+<label>Prezentul</label>
+<textarea id="present"></textarea>
+<button id="saveArticle">Salvează articolul</button>
+<p id="articleMsg" class="muted"></p>
+</section>
+
+<section id="members" class="panel hidden">
+<h2>Gestionare membri</h2>
+<p class="muted" id="rankHelp"></p>
+<div id="membersList">Se încarcă membrii…</div>
+<p id="membersMsg" class="muted"></p>
+</section>
+
+<section id="voiceRequestsTabPanel" class="panel hidden">
+<h2>🎙️ Solicitări de voce</h2>
+<p class="muted">Aici poți genera voce AI prin ElevenLabs, poți încărca o înregistrare sau poți respinge o solicitare.</p>
+<button id="refreshVoiceRequests" class="secondary">Reîncarcă solicitările</button>
+<div id="voiceRequestsList">Se încarcă solicitările…</div>
+<p id="voiceAdminMsg" class="muted"></p>
+</section>
 </section>
 </main>
-<div id="articleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="row"><h2 id="modalTitle"></h2><button id="closeModal" class="secondary" style="flex:0 0 auto">Închide ✕</button></div><div id="modalBody"></div></div></div>
+
+<div id="articleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal">
+<div class="row">
+<h2 id="modalTitle"></h2>
+<button id="closeModal" class="secondary" style="flex:0 0 auto">Închide ✕</button>
+</div>
+<div id="modalBody"></div>
+</div>
+</div>
+
 <footer>YouTube Wiki — by Nicolas Gáspár</footer>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://jmklrnautmpawokoatzy.supabase.co";
 const SUPABASE_KEY="sb_publishable_8i8lBwCvNuuV1CMrsVUzRw_ZZy9Z724";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,currentRole="MEMBRU",selectedImage=null,articlesCache=[];
+
+let currentUser=null;
+let currentRole="MEMBRU";
+let selectedImage=null;
+let articlesCache=[];
+
 const $=id=>document.getElementById(id);
-function msg(id,text,cls="muted"){$(id).textContent=text;$(id).className=cls;}
-function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function roleCanPost(){return ["OWNER","CO_FONDATOR","ADMIN","LIDER_STAFF","STAFF"].includes(currentRole)}
-function roleCanAdmin(){return ["OWNER","CO_FONDATOR","ADMIN"].includes(currentRole)}
-function canManageRanks(){return ["OWNER","CO_FONDATOR"].includes(currentRole)}
-async function loadProfile(){const {data,error}=await db.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error);currentRole=data?.role||"MEMBRU";$("who").textContent=(data?.username||currentUser.email)+" · "+currentRole;$("adminTab").classList.toggle("hidden",!roleCanAdmin());$("membersTab").classList.toggle("hidden",!canManageRanks());}
-async function showApp(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProfile();await loadArticles();await loadPosts();}
-async function loadArticles(){const {data,error}=await db.from("wiki_articles").select("*").order("created_at",{ascending:false});if(error){$("articles").textContent="Nu s-au putut încărca articolele: "+error.message;return;}articlesCache=data||[];if(!articlesCache.length){$("articles").textContent="Încă nu există articole. Revino curând!";return;}
-$("articles").innerHTML=articlesCache.map(a=>`<article class="item"><h3>${escapeHtml(a.title||a.name||"Articol")}</h3>${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="${escapeHtml(a.title||a.name||"Imagine articol")}">`:""}<p>${escapeHtml((a.beginning||"").slice(0,180))}${(a.beginning||"").length>180?"…":""}</p><div class="article-actions"><button class="secondary" onclick="openArticle('${a.id}')">Deschide articolul</button>${roleCanAdmin()?`<button class="danger" onclick="deleteArticle('${a.id}')">Șterge articol</button>`:""}</div></article>`).join("");}
-window.openArticle=id=>{const a=articlesCache.find(x=>String(x.id)===String(id));if(!a)return;$("modalTitle").textContent=a.title||a.name||"Articol";$("modalBody").innerHTML=`${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="${escapeHtml(a.title||a.name||"Imagine articol")}">`:""}<h3>Începutul</h3><p>${escapeHtml(a.beginning||"")}</p><h3>Ce l-a făcut viral</h3><p>${escapeHtml(a.viral||"")}</p><h3>Căderea</h3><p>${escapeHtml(a.fall||"")}</p><h3>Prezentul</h3><p>${escapeHtml(a.present||"")}</p>`;$("articleModal").classList.remove("hidden");};
+
+function msg(id,text,cls="muted"){
+  $(id).textContent=text;
+  $(id).className=cls;
+}
+
+function escapeHtml(s=""){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function roleCanPost(){
+  return ["OWNER","CO_FONDATOR","ADMIN","LIDER_STAFF","STAFF"].includes(currentRole);
+}
+
+function roleCanAdmin(){
+  return ["OWNER","CO_FONDATOR","ADMIN"].includes(currentRole);
+}
+
+function canManageRanks(){
+  return ["OWNER","CO_FONDATOR"].includes(currentRole);
+}
+
+function audioMessage(text,good=false){
+  const el=$("voiceAdminMsg");
+  if(!el)return;
+  el.textContent=text;
+  el.className=good?"success":"error";
+}
+
+async function loadProfile(){
+  const {data,error}=await db.from("profiles")
+    .select("username,role")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  if(error)console.warn(error);
+  currentRole=data?.role||"MEMBRU";
+
+  $("who").textContent=(data?.username||currentUser.email)+" · "+currentRole;
+  $("adminTab").classList.toggle("hidden",!roleCanAdmin());
+  $("membersTab").classList.toggle("hidden",!canManageRanks());
+  $("voiceRequestsTab").classList.toggle("hidden",!roleCanAdmin());
+}
+
+async function showApp(){
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+  await loadProfile();
+  await loadArticles();
+  await loadPosts();
+}
+
+async function loadArticles(){
+  const {data,error}=await db.from("wiki_articles")
+    .select("*").order("created_at",{ascending:false});
+
+  if(error){
+    $("articles").textContent="Nu s-au putut încărca articolele: "+error.message;
+    return;
+  }
+
+  articlesCache=data||[];
+
+  if(!articlesCache.length){
+    $("articles").textContent="Încă nu există articole. Revino curând!";
+    return;
+  }
+
+  $("articles").innerHTML=articlesCache.map(a=>`
+    <article class="item">
+      <h3>${escapeHtml(a.title||a.name||"Articol")}</h3>
+      ${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="Imagine articol">`:""}
+      <p>${escapeHtml((a.beginning||"").slice(0,180))}${(a.beginning||"").length>180?"…":""}</p>
+      <div class="article-actions">
+        <button class="secondary" onclick="openArticle('${a.id}')">Deschide articolul</button>
+        ${roleCanAdmin()?`<button class="danger" onclick="deleteArticle('${a.id}')">Șterge articol</button>`:""}
+      </div>
+    </article>
+  `).join("");
+}
+
+window.openArticle=id=>{
+  const a=articlesCache.find(x=>String(x.id)===String(id));
+  if(!a)return;
+
+  $("modalTitle").textContent=a.title||a.name||"Articol";
+  $("modalBody").innerHTML=`
+    ${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="Imagine articol">`:""}
+    <h3>Începutul</h3><p>${escapeHtml(a.beginning||"")}</p>
+    <h3>Ce l-a făcut viral</h3><p>${escapeHtml(a.viral||"")}</p>
+    <h3>Căderea</h3><p>${escapeHtml(a.fall||"")}</p>
+    <h3>Prezentul</h3><p>${escapeHtml(a.present||"")}</p>
+  `;
+  $("articleModal").classList.remove("hidden");
+};
+
 $("closeModal").onclick=()=>$("articleModal").classList.add("hidden");
-$("articleModal").addEventListener("click",e=>{if(e.target===$("articleModal"))$("articleModal").classList.add("hidden");});
-window.deleteArticle=async id=>{if(!roleCanAdmin()){alert("Nu ai permisiunea să ștergi articole.");return;}const a=articlesCache.find(x=>String(x.id)===String(id));if(!a)return;if(!confirm(`Sigur vrei să ștergi articolul „${a.title||a.name||"Articol"}”?`))return;const {error}=await db.from("wiki_articles").delete().eq("id",id);if(error){alert("Nu s-a putut șterge articolul: "+error.message+"\\nVerifică politica RLS pentru DELETE din instrucțiunile primite.");return;}await loadArticles();};
+
+$("articleModal").addEventListener("click",e=>{
+  if(e.target===$("articleModal"))$("articleModal").classList.add("hidden");
+});
+
+window.deleteArticle=async id=>{
+  if(!roleCanAdmin()){
+    alert("Nu ai permisiunea să ștergi articole.");
+    return;
+  }
+
+  const a=articlesCache.find(x=>String(x.id)===String(id));
+  if(!a)return;
+
+  if(!confirm(`Sigur vrei să ștergi articolul „${a.title||a.name||"Articol"}”?`))return;
+
+  const {error}=await db.from("wiki_articles").delete().eq("id",id);
+
+  if(error){
+    alert("Nu s-a putut șterge articolul: "+error.message);
+    return;
+  }
+
+  await loadArticles();
+};
+
 async function loadMembers(){
- if(!canManageRanks())return;
- $("rankHelp").textContent=currentRole==="OWNER"?"Ca OWNER poți acorda și elimina orice rank.":"Ca CO-FONDATOR poți gestiona rank-urile membrilor, dar nu poți modifica OWNER sau CO-FONDATOR.";
- $("membersList").textContent="Se încarcă membrii…";
- const {data,error}=await db.rpc("get_member_management_list");
- if(error){$("membersList").textContent="Nu pot încărca membrii: "+error.message;return;}
- if(!data?.length){$("membersList").textContent="Nu există membri de afișat.";return;}
- const allowed=currentRole==="OWNER"?["MEMBRU","STAFF","LIDER_STAFF","ADMIN","CO_FONDATOR","OWNER"]:["MEMBRU","STAFF","LIDER_STAFF","ADMIN"];
- $("membersList").innerHTML=data.map(u=>{
-   const protectedUser=["OWNER","CO_FONDATOR"].includes(u.role);
-   const disabled=currentRole!=="OWNER"&&protectedUser;
-   const opts=allowed.map(r=>`<option value="${r}" ${u.role===r?"selected":""}>${r.replace("_"," ")}</option>`).join("");
-   return `<div class="item"><div class="row"><div><b>${escapeHtml(u.username||"Utilizator")}</b><div class="muted">${escapeHtml(u.role||"MEMBRU")}</div></div><div><select id="rank-${u.id}" ${disabled?"disabled":""}>${opts}</select></div><div><button ${disabled?"disabled":""} onclick="saveMemberRole('${u.id}')">Salvează rank</button></div></div></div>`;
- }).join("");
+  if(!canManageRanks())return;
+
+  $("rankHelp").textContent=currentRole==="OWNER"
+    ?"Ca OWNER poți acorda și elimina orice rank."
+    :"Ca CO-FONDATOR poți gestiona rank-urile membrilor, dar nu poți modifica OWNER sau CO-FONDATOR.";
+
+  $("membersList").textContent="Se încarcă membrii…";
+
+  const {data,error}=await db.rpc("get_member_management_list");
+
+  if(error){
+    $("membersList").textContent="Nu pot încărca membrii: "+error.message;
+    return;
+  }
+
+  if(!data?.length){
+    $("membersList").textContent="Nu există membri de afișat.";
+    return;
+  }
+
+  const allowed=currentRole==="OWNER"
+    ?["MEMBRU","STAFF","LIDER_STAFF","ADMIN","CO_FONDATOR","OWNER"]
+    :["MEMBRU","STAFF","LIDER_STAFF","ADMIN"];
+
+  $("membersList").innerHTML=data.map(u=>{
+    const protectedUser=["OWNER","CO_FONDATOR"].includes(u.role);
+    const disabled=currentRole!=="OWNER"&&protectedUser;
+    const opts=allowed.map(r=>`
+      <option value="${r}" ${u.role===r?"selected":""}>${r.replace("_"," ")}</option>
+    `).join("");
+
+    return `
+      <div class="item">
+        <div class="row">
+          <div>
+            <b>${escapeHtml(u.username||"Utilizator")}</b>
+            <div class="muted">${escapeHtml(u.role||"MEMBRU")}</div>
+          </div>
+          <div><select id="rank-${u.id}" ${disabled?"disabled":""}>${opts}</select></div>
+          <div><button ${disabled?"disabled":""} onclick="saveMemberRole('${u.id}')">Salvează rank</button></div>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
+
 window.saveMemberRole=async id=>{
- if(!canManageRanks())return;
- const newRole=$("rank-"+id).value;
- const {error}=await db.rpc("set_member_role",{target_user_id:id,new_role:newRole});
- if(error){msg("membersMsg","Nu am putut schimba rank-ul: "+error.message,"error");return;}
- msg("membersMsg","Rank actualizat cu succes!","success");
- await loadMembers();
+  if(!canManageRanks())return;
+
+  const newRole=$("rank-"+id).value;
+  const {error}=await db.rpc("set_member_role",{
+    target_user_id:id,
+    new_role:newRole
+  });
+
+  if(error){
+    msg("membersMsg","Nu am putut schimba rank-ul: "+error.message,"error");
+    return;
+  }
+
+  msg("membersMsg","Rank actualizat cu succes!","success");
+  await loadMembers();
 };
+
+/* -------------------- COMUNITATE + AUDIO -------------------- */
+
 async function loadPosts(){
- const {data,error}=await db.from("community_posts")
-  .select("*, profiles(username), community_comments(*), community_likes(user_id)")
-  .order("created_at",{ascending:false});
- if(error){$("posts").textContent="Nu s-au putut încărca postările: "+error.message;return;}
- if(!data?.length){$("posts").textContent="Nu există încă postări.";return;}
- $("posts").innerHTML=data.map(p=>{
-  const likes=p.community_likes||[];
-  const comments=p.community_comments||[];
-  const liked=likes.some(l=>l.user_id===currentUser.id);
-  return `<article class="post-card">
-   <b>👤 ${escapeHtml(p.profiles?.username||"Membru")}</b>
-   <div class="post-meta">Postare în comunitate</div>
-   <p class="post-content">${escapeHtml(p.content||p.body||"")}</p>
-   <div class="post-actions">
-    <button class="like-btn ${liked?"liked":""}" onclick="likePost('${p.id}')">${liked?"❤️ Apreciat":"♡ Like"}</button>
-    <span class="muted">❤️ ${likes.length} aprecieri</span>
-    <span class="muted">💬 ${comments.length} comentarii</span>
-    <button class="secondary" onclick="toggleVoice('${p.id}')">🎙️ Deschide vocea</button>
-   </div>
-   <div id="voice-${p.id}" class="voice-panel hidden">
-    <b>🔊 Cititor audio</b>
-    <p class="muted">Poți asculta postarea sau poți modifica textul înainte de redare.</p>
-    <textarea id="voiceText-${p.id}" aria-label="Text pentru citire">${escapeHtml(p.content||p.body||"")}</textarea>
-    <label for="voiceSelect-${p.id}">Voce disponibilă</label>
-    <select id="voiceSelect-${p.id}"><option value="">Se încarcă vocile…</option></select>
-    <div class="voice-controls">
-     <button onclick="speakPost('${p.id}')">▶️ Redă vocea</button>
-     <button class="secondary" onclick="pauseSpeech()">⏸️ Pauză</button>
-     <button class="secondary" onclick="resumeSpeech()">Continuă</button>
-     <button class="secondary" onclick="stopSpeech()">⏹️ Oprește</button>
-    </div>
-    <p id="voiceStatus-${p.id}" class="voice-status">Vocea folosește funcția audio a browserului. Nu este necesară o cheie API.</p>
-   </div>
-   <div class="comment-list">${comments.map(c=>`<div class="comment">↳ ${escapeHtml(c.content||c.body||"")}</div>`).join("")}</div>
-   <div class="comment-form"><input id="comment-${p.id}" placeholder="Scrie un comentariu..." maxlength="2000"><button onclick="commentPost('${p.id}')">Trimite</button></div>
-  </article>`;
- }).join("");
- populateVoiceSelectors();
+  const {data,error}=await db.from("community_posts")
+    .select("*, profiles(username), community_comments(*), community_likes(user_id)")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("posts").textContent="Nu s-au putut încărca postările: "+error.message;
+    return;
+  }
+
+  if(!data?.length){
+    $("posts").textContent="Nu există încă postări.";
+    return;
+  }
+
+  const postIds=data.map(p=>p.id);
+  const {data:audioRows,error:audioError}=await db.from("community_post_audio")
+    .select("post_id,audio_url,voice_type")
+    .in("post_id",postIds);
+
+  if(audioError)console.warn("Eroare la încărcarea fișierelor audio:",audioError.message);
+
+  const audioMap={};
+  (audioRows||[]).forEach(a=>audioMap[String(a.post_id)]=a);
+
+  $("posts").innerHTML=data.map(p=>{
+    const likes=p.community_likes||[];
+    const comments=p.community_comments||[];
+    const liked=likes.some(l=>l.user_id===currentUser.id);
+    const audio=audioMap[String(p.id)];
+
+    const audioHtml=audio?.audio_url?`
+      <div class="audio-panel">
+        <b>🔊 ${audio.voice_type==="AI"?"Voce AI ElevenLabs":"Înregistrare audio"}</b>
+        <audio controls preload="none" src="${escapeHtml(audio.audio_url)}"></audio>
+      </div>
+    `:`
+      <div class="audio-panel">
+        <p class="muted">Această postare nu are încă o voce publicată.</p>
+        <button class="audio-request" onclick="requestPostVoice('${p.id}',this)">🎙️ Cere voce de la ADMIN</button>
+      </div>
+    `;
+
+    return `
+      <article class="post-card">
+        <b>👤 ${escapeHtml(p.profiles?.username||"Membru")}</b>
+        <div class="post-meta">Postare în comunitate</div>
+        <p class="post-content">${escapeHtml(p.content||p.body||"")}</p>
+        <div class="post-actions">
+          <button class="like-btn ${liked?"liked":""}" onclick="likePost('${p.id}')">${liked?"❤️ Apreciat":"♡ Like"}</button>
+          <span class="muted">❤️ ${likes.length} aprecieri</span>
+          <span class="muted">💬 ${comments.length} comentarii</span>
+        </div>
+        ${audioHtml}
+        <div class="comment-list">
+          ${comments.map(c=>`<div class="comment">↳ ${escapeHtml(c.content||c.body||"")}</div>`).join("")}
+        </div>
+        <div class="comment-form">
+          <input id="comment-${p.id}" placeholder="Scrie un comentariu..." maxlength="2000">
+          <button onclick="commentPost('${p.id}')">Trimite</button>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
-let availableVoices=[];
-function populateVoiceSelectors(){
- if(!("speechSynthesis" in window))return;
- availableVoices=window.speechSynthesis.getVoices();
- document.querySelectorAll('[id^="voiceSelect-"]').forEach(select=>{
-  const previous=select.value;
-  select.innerHTML='<option value="">Română (automată)</option>'+availableVoices.map((v,i)=>`<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
-  if(previous)select.value=previous;
- });
+
+window.requestPostVoice=async(postId,button)=>{
+  button.disabled=true;
+  button.textContent="Se trimite cererea…";
+
+  const {data:existing,error:checkError}=await db.from("community_voice_requests")
+    .select("id,status")
+    .eq("post_id",postId)
+    .eq("user_id",currentUser.id)
+    .eq("status","PENDING")
+    .maybeSingle();
+
+  if(checkError){
+    button.disabled=false;
+    button.textContent="🎙️ Cere voce de la ADMIN";
+    alert("Nu am putut verifica cererile: "+checkError.message);
+    return;
+  }
+
+  if(existing){
+    button.textContent="⏳ Cerere deja trimisă";
+    return;
+  }
+
+  const {error}=await db.from("community_voice_requests").insert({
+    post_id:postId,
+    user_id:currentUser.id,
+    status:"PENDING"
+  });
+
+  if(error){
+    button.disabled=false;
+    button.textContent="🎙️ Cere voce de la ADMIN";
+    alert("Nu am putut trimite cererea: "+error.message);
+    return;
+  }
+
+  button.textContent="✓ Cerere trimisă";
+};
+
+async function loadVoiceRequests(){
+  if(!roleCanAdmin())return;
+
+  const list=$("voiceRequestsList");
+  list.textContent="Se încarcă solicitările…";
+
+  const {data:requests,error}=await db.from("community_voice_requests")
+    .select("*")
+    .eq("status","PENDING")
+    .order("created_at",{ascending:true});
+
+  if(error){
+    list.textContent="Eroare la încărcarea solicitărilor: "+error.message;
+    return;
+  }
+
+  if(!requests?.length){
+    list.textContent="Nu există solicitări în așteptare. 🎉";
+    return;
+  }
+
+  const postIds=[...new Set(requests.map(r=>r.post_id))];
+  const userIds=[...new Set(requests.map(r=>r.user_id))];
+
+  const [{data:posts,error:postsError},{data:profiles,error:profilesError}]=await Promise.all([
+    db.from("community_posts").select("id,content,body").in("id",postIds),
+    db.from("profiles").select("id,username").in("id",userIds)
+  ]);
+
+  if(postsError){
+    list.textContent="Nu pot încărca postările cerute: "+postsError.message;
+    return;
+  }
+
+  if(profilesError){
+    list.textContent="Nu pot încărca numele membrilor: "+profilesError.message;
+    return;
+  }
+
+  const postMap=Object.fromEntries((posts||[]).map(p=>[String(p.id),p]));
+  const userMap=Object.fromEntries((profiles||[]).map(p=>[String(p.id),p]));
+
+  list.innerHTML="";
+
+  for(const request of requests){
+    const post=postMap[String(request.post_id)];
+    const username=userMap[String(request.user_id)]?.username||"Membru";
+
+    const card=document.createElement("article");
+    card.className="request-card";
+
+    const title=document.createElement("b");
+    title.textContent="Cerere de la "+username;
+
+    const preview=document.createElement("p");
+    preview.textContent=post?.content||post?.body||"Postare indisponibilă";
+
+    const actions=document.createElement("div");
+    actions.className="row";
+
+    const generate=document.createElement("button");
+    generate.textContent="✨ Generează cu ElevenLabs";
+    generate.onclick=()=>generatePostAudio(request.post_id,generate);
+
+    const fileLabel=document.createElement("label");
+    fileLabel.textContent="📁 Încarcă înregistrare";
+    fileLabel.style.cssText="display:inline-block;padding:10px 12px;border-radius:9px;background:var(--accent);color:white;cursor:pointer;font-weight:650";
+
+    const fileInput=document.createElement("input");
+    fileInput.type="file";
+    fileInput.accept="audio/*";
+    fileInput.style.display="none";
+    fileInput.onchange=()=>{
+      if(fileInput.files?.[0])uploadPostAudio(request.post_id,request.id,fileInput.files[0]);
+    };
+    fileLabel.appendChild(fileInput);
+
+    const reject=document.createElement("button");
+    reject.className="danger";
+    reject.textContent="Respinge";
+    reject.onclick=()=>rejectVoiceRequest(request.id,reject);
+
+    actions.append(generate,fileLabel,reject);
+    card.append(title,preview,actions);
+    list.appendChild(card);
+  }
 }
-if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=populateVoiceSelectors;}
-window.toggleVoice=id=>{
- const panel=$("voice-"+id);const opening=panel.classList.contains("hidden");
- document.querySelectorAll(".voice-panel").forEach(x=>x.classList.add("hidden"));
- if(opening){panel.classList.remove("hidden");populateVoiceSelectors();}
+
+window.generatePostAudio=async(postId,button)=>{
+  if(!roleCanAdmin())return;
+
+  button.disabled=true;
+  button.textContent="Se generează vocea…";
+  audioMessage("ElevenLabs generează înregistrarea. Te rog să aștepți…",true);
+
+  const {data,error}=await db.functions.invoke("generate-post-audio",{
+    body:{post_id:postId}
+  });
+
+  if(error||data?.error){
+    const reason=data?.error||error?.message||"Eroare necunoscută.";
+    audioMessage("Generarea a eșuat: "+reason);
+    button.disabled=false;
+    button.textContent="✨ Generează cu ElevenLabs";
+    return;
+  }
+
+  audioMessage(data?.message||"Vocea AI a fost generată și salvată!",true);
+  await loadVoiceRequests();
+  await loadPosts();
 };
-window.speakPost=id=>{
- if(!("speechSynthesis" in window)){alert("Browserul nu oferă funcția de citire audio. Încearcă Chrome sau Safari actualizat.");return;}
- const text=$("voiceText-"+id).value.trim();
- if(!text){$("voiceStatus-"+id).textContent="Scrie un text înainte de redare.";return;}
- window.speechSynthesis.cancel();
- const utterance=new SpeechSynthesisUtterance(text);
- const select=$("voiceSelect-"+id);
- const voice=select.value!==""?availableVoices[Number(select.value)]:availableVoices.find(v=>v.lang.toLowerCase().startsWith("ro"));
- if(voice){utterance.voice=voice;utterance.lang=voice.lang;}else{utterance.lang="ro-RO";}
- utterance.rate=1;utterance.pitch=1;
- utterance.onstart=()=>$("voiceStatus-"+id).textContent="Se redă textul…";
- utterance.onend=()=>$("voiceStatus-"+id).textContent="Citirea s-a terminat.";
- utterance.onerror=()=> $("voiceStatus-"+id).textContent="Redarea nu a reușit. Încearcă altă voce.";
- window.speechSynthesis.speak(utterance);
+
+window.uploadPostAudio=async(postId,requestId,file)=>{
+  if(!roleCanAdmin())return;
+
+  if(!file.type.startsWith("audio/")){
+    audioMessage("Alege un fișier audio valid.");
+    return;
+  }
+
+  if(file.size>25*1024*1024){
+    audioMessage("Fișierul audio trebuie să fie mai mic de 25 MB.");
+    return;
+  }
+
+  audioMessage("Se încarcă înregistrarea…",true);
+
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${postId}/${crypto.randomUUID()}-${safeName}`;
+
+  const {error:uploadError}=await db.storage.from("community-audio").upload(path,file,{
+    contentType:file.type,
+    upsert:true
+  });
+
+  if(uploadError){
+    audioMessage("Încărcarea a eșuat: "+uploadError.message);
+    return;
+  }
+
+  const audioUrl=db.storage.from("community-audio").getPublicUrl(path).data.publicUrl;
+
+  const {error:saveError}=await db.from("community_post_audio").upsert({
+    post_id:postId,
+    storage_path:path,
+    audio_url:audioUrl,
+    voice_type:"UPLOAD",
+    created_by:currentUser.id
+  },{onConflict:"post_id"});
+
+  if(saveError){
+    audioMessage("Fișierul a fost încărcat, dar nu s-a putut salva înregistrarea: "+saveError.message);
+    return;
+  }
+
+  const {error:requestError}=await db.from("community_voice_requests")
+    .update({status:"DONE"})
+    .eq("id",requestId);
+
+  if(requestError){
+    audioMessage("Audio publicat, dar cererea nu a putut fi închisă: "+requestError.message);
+    return;
+  }
+
+  audioMessage("Înregistrarea a fost publicată cu succes!",true);
+  await loadVoiceRequests();
+  await loadPosts();
 };
-window.pauseSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.pause();};
-window.resumeSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.resume();};
-window.stopSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();};
+
+window.rejectVoiceRequest=async(id,button)=>{
+  if(!roleCanAdmin())return;
+
+  button.disabled=true;
+
+  const {error}=await db.from("community_voice_requests")
+    .update({status:"REJECTED"})
+    .eq("id",id);
+
+  if(error){
+    button.disabled=false;
+    audioMessage("Nu am putut respinge cererea: "+error.message);
+    return;
+  }
+
+  audioMessage("Cererea a fost respinsă.",true);
+  await loadVoiceRequests();
+};
+
+$("refreshVoiceRequests").onclick=loadVoiceRequests;
+
 window.likePost=async id=>{
- const {data:existing,error:checkError}=await db.from("community_likes")
-  .select("user_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();
- if(checkError){alert(checkError.message);return;}
- if(existing){alert("Ai apreciat deja această postare! ❤️");return;}
- const {error}=await db.from("community_likes").insert({post_id:id,user_id:currentUser.id});
- if(error){alert(error.message);return;}
- await loadPosts();
+  const {data:existing,error:checkError}=await db.from("community_likes")
+    .select("user_id")
+    .eq("post_id",id)
+    .eq("user_id",currentUser.id)
+    .maybeSingle();
+
+  if(checkError){
+    alert(checkError.message);
+    return;
+  }
+
+  if(existing){
+    alert("Ai apreciat deja această postare! ❤️");
+    return;
+  }
+
+  const {error}=await db.from("community_likes").insert({
+    post_id:id,
+    user_id:currentUser.id
+  });
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  await loadPosts();
 };
+
 window.commentPost=async id=>{
- const el=$("comment-"+id);const content=el.value.trim();
- if(!content)return;
- const {error}=await db.from("community_comments").insert({post_id:id,user_id:currentUser.id,content});
- if(error)alert(error.message);else{el.value="";await loadPosts();}
+  const el=$("comment-"+id);
+  const content=el.value.trim();
+  if(!content)return;
+
+  const {error}=await db.from("community_comments").insert({
+    post_id:id,
+    user_id:currentUser.id,
+    content
+  });
+
+  if(error){
+    alert(error.message);
+  }else{
+    el.value="";
+    await loadPosts();
+  }
 };
-$("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPass").value});if(error)msg("authMsg",error.message,"error");else{currentUser=data.user;await showApp();}};
-$("register").onclick=async()=>{const {error}=await db.auth.signUp({email:$("regEmail").value,password:$("regPass").value,options:{data:{username:$("regName").value}}});if(error)msg("authMsg",error.message,"error");else msg("authMsg","Cont creat. Dacă ți se cere confirmarea emailului, verifică inboxul.","success");};
-$("logout").onclick=async()=>{stopSpeech();await db.auth.signOut();location.reload();};
-$("publish").onclick=async()=>{const content=$("postText").value.trim();if(!content)return;if(!roleCanPost()){msg("postMsg","Rolul contului tău nu permite publicarea.","error");return;}const {error}=await db.from("community_posts").insert({content,user_id:currentUser.id});if(error)msg("postMsg",error.message,"error");else{$("postText").value="";msg("postMsg","Postare publicată!","success");await loadPosts();}};
-$("articleImageFile").onchange=e=>{selectedImage=e.target.files?.[0]||null;const preview=$("imagePreview");if(selectedImage){preview.src=URL.createObjectURL(selectedImage);preview.classList.remove("hidden");}else{preview.classList.add("hidden");preview.removeAttribute("src");}};
-$("saveArticle").onclick=async()=>{if(!roleCanAdmin()){msg("articleMsg","Doar OWNER și ADMIN pot publica articole.","error");return;}const title=$("articleTitle").value.trim();if(!title){msg("articleMsg","Scrie numele YouTuberului.","error");return;}let imageUrl=null;if(selectedImage){if(!selectedImage.type.startsWith("image/")){msg("articleMsg","Alege un fișier imagine.","error");return;}if(selectedImage.size>8*1024*1024){msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");return;}msg("articleMsg","Se încarcă imaginea…");const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{upsert:false,contentType:selectedImage.type});if(uploadError){msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");return;}imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;}
-const row={name:title,title,image_url:imageUrl,beginning:$("beginning").value,viral:$("viral").value,fall:$("fall").value,present:$("present").value};const {error}=await db.from("wiki_articles").insert(row);if(error)msg("articleMsg",error.message,"error");else{msg("articleMsg","Articol salvat!","success");$("articleTitle").value="";$("articleImageFile").value="";selectedImage=null;$("imagePreview").classList.add("hidden");["beginning","viral","fall","present"].forEach(id=>$(id).value="");await loadArticles();}};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="admin"&&!roleCanAdmin())return;if(b.dataset.tab==="members"&&!canManageRanks())return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin","members"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="members")await loadMembers();if(b.dataset.tab==="community")await loadPosts();});
-$("theme").onchange=e=>{const v=e.target.value;document.documentElement.dataset.theme=v==="dark"?"dark":"";if(v==="blue")document.documentElement.style.setProperty("--accent","#2878c7");else if(v==="green")document.documentElement.style.setProperty("--accent","#21966a");else if(v==="pink")document.documentElement.style.setProperty("--accent","#d44c91");else document.documentElement.style.setProperty("--accent","#6558d3");};
-db.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;await showApp();}});
-db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser){currentUser=session.user;await showApp();}});
+
+/* -------------------- AUTENTIFICARE -------------------- */
+
+$("login").onclick=async()=>{
+  const {data,error}=await db.auth.signInWithPassword({
+    email:$("loginEmail").value,
+    password:$("loginPass").value
+  });
+
+  if(error){
+    msg("authMsg",error.message,"error");
+  }else{
+    currentUser=data.user;
+    await showApp();
+  }
+};
+
+$("register").onclick=async()=>{
+  const {error}=await db.auth.signUp({
+    email:$("regEmail").value,
+    password:$("regPass").value,
+    options:{data:{username:$("regName").value}}
+  });
+
+  if(error){
+    msg("authMsg",error.message,"error");
+  }else{
+    msg("authMsg","Cont creat. Dacă ți se cere confirmarea emailului, verifică inboxul.","success");
+  }
+};
+
+$("logout").onclick=async()=>{
+  await db.auth.signOut();
+  location.reload();
+};
+
+/* -------------------- POSTĂRI -------------------- */
+
+$("publish").onclick=async()=>{
+  const content=$("postText").value.trim();
+  if(!content)return;
+
+  if(!roleCanPost()){
+    msg("postMsg","Rolul contului tău nu permite publicarea.","error");
+    return;
+  }
+
+  const {error}=await db.from("community_posts").insert({
+    content,
+    user_id:currentUser.id
+  });
+
+  if(error){
+    msg("postMsg",error.message,"error");
+  }else{
+    $("postText").value="";
+    msg("postMsg","Postare publicată!","success");
+    await loadPosts();
+  }
+};
+
+/* -------------------- ARTICOLE -------------------- */
+
+$("articleImageFile").onchange=e=>{
+  selectedImage=e.target.files?.[0]||null;
+  const preview=$("imagePreview");
+
+  if(selectedImage){
+    preview.src=URL.createObjectURL(selectedImage);
+    preview.classList.remove("hidden");
+  }else{
+    preview.classList.add("hidden");
+    preview.removeAttribute("src");
+  }
+};
+
+$("saveArticle").onclick=async()=>{
+  if(!roleCanAdmin()){
+    msg("articleMsg","Doar OWNER, CO-FONDATOR și ADMIN pot publica articole.","error");
+    return;
+  }
+
+  const title=$("articleTitle").value.trim();
+  if(!title){
+    msg("articleMsg","Scrie numele YouTuberului.","error");
+    return;
+  }
+
+  let imageUrl=null;
+
+  if(selectedImage){
+    if(!selectedImage.type.startsWith("image/")){
+      msg("articleMsg","Alege un fișier imagine.","error");
+      return;
+    }
+
+    if(selectedImage.size>8*1024*1024){
+      msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");
+      return;
+    }
+
+    msg("articleMsg","Se încarcă imaginea…");
+
+    const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
+
+    const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{
+      upsert:false,
+      contentType:selectedImage.type
+    });
+
+    if(uploadError){
+      msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");
+      return;
+    }
+
+    imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;
+  }
+
+  const row={
+    name:title,
+    title,
+    image_url:imageUrl,
+    beginning:$("beginning").value,
+    viral:$("viral").value,
+    fall:$("fall").value,
+    present:$("present").value
+  };
+
+  const {error}=await db.from("wiki_articles").insert(row);
+
+  if(error){
+    msg("articleMsg",error.message,"error");
+  }else{
+    msg("articleMsg","Articol salvat!","success");
+    $("articleTitle").value="";
+    $("articleImageFile").value="";
+    selectedImage=null;
+    $("imagePreview").classList.add("hidden");
+    ["beginning","viral","fall","present"].forEach(id=>$(id).value="");
+    await loadArticles();
+  }
+};
+
+/* -------------------- NAVIGARE -------------------- */
+
+document.querySelectorAll("[data-tab]").forEach(button=>{
+  button.onclick=async()=>{
+    const tab=button.dataset.tab;
+
+    if(tab==="admin"&&!roleCanAdmin())return;
+    if(tab==="members"&&!canManageRanks())return;
+    if(tab==="voiceRequestsTab"&&!roleCanAdmin())return;
+
+    document.querySelectorAll("[data-tab]").forEach(b=>{
+      b.classList.toggle("active",b===button);
+    });
+
+    const panels={
+      wiki:"wiki",
+      community:"community",
+      admin:"admin",
+      members:"members",
+      voiceRequestsTab:"voiceRequestsTabPanel"
+    };
+
+    Object.values(panels).forEach(id=>$(id).classList.add("hidden"));
+    $(panels[tab]).classList.remove("hidden");
+
+    if(tab==="members")await loadMembers();
+    if(tab==="community")await loadPosts();
+    if(tab==="voiceRequestsTab")await loadVoiceRequests();
+  };
+});
+
+/* -------------------- TEME -------------------- */
+
+$("theme").onchange=e=>{
+  const v=e.target.value;
+  document.documentElement.dataset.theme=v==="dark"?"dark":"";
+
+  if(v==="blue"){
+    document.documentElement.style.setProperty("--accent","#2878c7");
+  }else if(v==="green"){
+    document.documentElement.style.setProperty("--accent","#21966a");
+  }else if(v==="pink"){
+    document.documentElement.style.setProperty("--accent","#d44c91");
+  }else{
+    document.documentElement.style.setProperty("--accent","#6558d3");
+  }
+};
+
+/* -------------------- SESIUNE -------------------- */
+
+db.auth.getSession().then(async({data})=>{
+  if(data.session){
+    currentUser=data.session.user;
+    await showApp();
+  }
+});
+
+db.auth.onAuthStateChange(async(_event,session)=>{
+  if(session&&!currentUser){
+    currentUser=session.user;
+    await showApp();
+  }
+});
 </script>
-</body></html>
+</body>
+</html>

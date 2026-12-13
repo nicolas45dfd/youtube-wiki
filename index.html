@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Wiki — by Nicolas Gáspár</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--text:#172033;--muted:#667085;--accent:#6558d3;--line:#e5e7ef}
+[data-theme=dark]{--bg:#11131a;--panel:#1b1e29;--text:#f4f5fb;--muted:#a5adbf;--line:#303546}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,Arial}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:16px max(20px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:21px;margin:0}main{max-width:1050px;margin:28px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+input,textarea,select,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+input,textarea{width:100%;margin:5px 0 12px}textarea{min-height:100px;resize:vertical}button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:white;font-weight:650}button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.muted{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:transparent;color:var(--text);border-color:var(--line)}.tabs button.active{background:var(--accent);color:white}
+.item{border-top:1px solid var(--line);padding:15px 0}.item:first-child{border:0}.item h3{margin:0 0 5px}.item img{max-width:100%;max-height:300px;object-fit:cover;border-radius:12px}.error{color:#d04444}.success{color:#16834b}footer{text-align:center;padding:35px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><h1>📚 YouTube Wiki</h1><div class="row" style="flex:0 1 auto"><span id="who" class="muted">Neautentificat</span><select id="theme" aria-label="Temă"><option value="light">Alb</option><option value="blue">Albastru</option><option value="green">Verde</option><option value="pink">Roz</option><option value="dark">Întunecat</option></select><button id="logout" class="secondary hidden">Ieșire</button></div></header>
+<main>
+<section id="auth" class="panel">
+<h2>Bine ai venit!</h2><p class="muted">Autentifică-te sau creează un cont pentru a vedea comunitatea.</p>
+<div class="row"><div><h3>Conectare</h3><label>Email</label><input id="loginEmail" type="email"><label>Parolă</label><input id="loginPass" type="password"><button id="login">Conectare</button></div>
+<div><h3>Cont nou</h3><label>Nume utilizator</label><input id="regName"><label>Email</label><input id="regEmail" type="email"><label>Parolă</label><input id="regPass" type="password"><button id="register">Înregistrare</button></div></div><p id="authMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="panel"><div class="tabs"><button class="active" data-tab="wiki">Enciclopedie</button><button data-tab="community">Comunitate</button><button data-tab="admin" id="adminTab" class="hidden">Administrare</button></div></div>
+<section id="wiki" class="panel"><h2>Enciclopedia YouTuberilor</h2><div id="articles" class="muted">Se încarcă…</div></section>
+<section id="community" class="panel hidden"><h2>Comunitate</h2><textarea id="postText" placeholder="Scrie o postare..."></textarea><button id="publish">Publică</button><p id="postMsg" class="muted"></p><div id="posts"></div></section>
+<section id="admin" class="panel hidden"><h2>Administrare articole</h2><p class="muted">Doar OWNER și ADMIN pot publica articole.</p><label>Numele YouTuberului</label><input id="articleTitle"><label>Imagine de copertă</label><input id="articleImageFile" type="file" accept="image/*"><p class="muted">Alege o fotografie din telefon sau calculator. Imaginea va fi salvată online.</p><img id="imagePreview" class="hidden" alt="Previzualizare imagine" style="max-width:220px;max-height:160px;object-fit:cover;margin:4px 0 12px"><label>Începutul</label><textarea id="beginning"></textarea><label>Ce l-a făcut viral</label><textarea id="viral"></textarea><label>Căderea</label><textarea id="fall"></textarea><label>Prezentul</label><textarea id="present"></textarea><button id="saveArticle">Salvează articolul</button><p id="articleMsg" class="muted"></p></section>
+</section>
+</main><footer>YouTube Wiki — by Nicolas Gáspár</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://jmklrnautmpawokoatzy.supabase.co";
+const SUPABASE_KEY="sb_publishable_8i8lBwCvNuuV1CMrsVUzRw_ZZy9Z724";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, currentRole="MEMBRU";
+const $=id=>document.getElementById(id);
+function msg(id,text,cls="muted"){ $(id).textContent=text; $(id).className=cls; }
+function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function roleCanPost(){return ["OWNER","ADMIN","STAFF"].includes(currentRole)}
+function roleCanAdmin(){return ["OWNER","ADMIN"].includes(currentRole)}
+async function loadProfile(){const {data}=await db.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();currentRole=data?.role||"MEMBRU";$("who").textContent=(data?.username||currentUser.email)+" · "+currentRole;$("adminTab").classList.toggle("hidden",!roleCanAdmin());}
+async function showApp(){ $("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProfile();await loadArticles();await loadPosts();}
+async function loadArticles(){const {data,error}=await db.from("wiki_articles").select("*").order("created_at",{ascending:false});if(error){$("articles").textContent="Nu s-au putut încărca articolele: "+error.message;return;}if(!data?.length){$("articles").textContent="Încă nu există articole. Revino curând!";return;}$("articles").innerHTML=data.map(a=>`<article class="item"><h3>${escapeHtml(a.title||a.name||"Articol")}</h3>${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="">`:""}<p><b>Începutul</b><br>${escapeHtml(a.beginning||"")}</p><p><b>Ce l-a făcut viral</b><br>${escapeHtml(a.viral||"")}</p><p><b>Căderea</b><br>${escapeHtml(a.fall||"")}</p><p><b>Prezentul</b><br>${escapeHtml(a.present||"")}</p></article>`).join("");}
+async function loadPosts(){const {data,error}=await db.from("community_posts").select("*, profiles(username), community_comments(*)").order("created_at",{ascending:false});if(error){$("posts").textContent="Nu s-au putut încărca postările: "+error.message;return;}if(!data?.length){$("posts").textContent="Nu există încă postări.";return;}$("posts").innerHTML=data.map(p=>`<article class="item"><b>${escapeHtml(p.profiles?.username||"Membru")}</b><p>${escapeHtml(p.content||p.body||"")}</p><button class="secondary" onclick="likePost('${p.id}')">♡ Apreciază</button><div class="muted">${(p.community_comments||[]).length} comentarii</div><div>${(p.community_comments||[]).map(c=>`<p>↳ ${escapeHtml(c.content||c.body||"")}</p>`).join("")}</div><input id="comment-${p.id}" placeholder="Scrie un comentariu"><button onclick="commentPost('${p.id}')">Comentează</button></article>`).join("");}
+window.likePost=async id=>{const {error}=await db.from("community_likes").insert({post_id:id,user_id:currentUser.id});if(error&&error.code!=="23505")alert(error.message);};
+window.commentPost=async id=>{const el=$("comment-"+id);const {error}=await db.from("community_comments").insert({post_id:id,user_id:currentUser.id,content:el.value});if(error)alert(error.message);else{el.value="";await loadPosts();}};
+$("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPass").value});if(error)msg("authMsg",error.message,"error");else{currentUser=data.user;await showApp();}};
+$("register").onclick=async()=>{const {data,error}=await db.auth.signUp({email:$("regEmail").value,password:$("regPass").value,options:{data:{username:$("regName").value}}});if(error)msg("authMsg",error.message,"error");else msg("authMsg","Cont creat. Dacă ți se cere confirmarea emailului, verifică inboxul.","success");};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+$("publish").onclick=async()=>{const content=$("postText").value.trim();if(!content)return;const {error}=await db.from("community_posts").insert({content,user_id:currentUser.id});if(error)msg("postMsg",error.message,"error");else{$("postText").value="";msg("postMsg","Postare publicată!","success");await loadPosts();}};
+let selectedImage=null;
+$("articleImageFile").onchange=e=>{selectedImage=e.target.files?.[0]||null;const preview=$("imagePreview");if(selectedImage){preview.src=URL.createObjectURL(selectedImage);preview.classList.remove("hidden");}else{preview.classList.add("hidden");preview.removeAttribute("src");}};
+$("saveArticle").onclick=async()=>{const title=$("articleTitle").value.trim();if(!title){msg("articleMsg","Scrie numele YouTuberului.","error");return;}let imageUrl=null;if(selectedImage){if(!selectedImage.type.startsWith("image/")){msg("articleMsg","Alege un fișier imagine.","error");return;}if(selectedImage.size>8*1024*1024){msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");return;}msg("articleMsg","Se încarcă imaginea…");const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{upsert:false,contentType:selectedImage.type});if(uploadError){msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");return;}imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;}const row={title,image_url:imageUrl,beginning:$("beginning").value,viral:$("viral").value,fall:$("fall").value,present:$("present").value};const {error}=await db.from("wiki_articles").insert(row);if(error)msg("articleMsg",error.message,"error");else{msg("articleMsg","Articol salvat cu imaginea online!","success");$("articleTitle").value="";$("articleImageFile").value="";selectedImage=null;$("imagePreview").classList.add("hidden");["beginning","viral","fall","present"].forEach(id=>$(id).value="");await loadArticles();}};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));});
+$("theme").onchange=e=>{const v=e.target.value;document.documentElement.dataset.theme=v==="dark"?"dark":"";if(v==="blue")document.documentElement.style.setProperty("--accent","#2878c7");else if(v==="green")document.documentElement.style.setProperty("--accent","#21966a");else if(v==="pink")document.documentElement.style.setProperty("--accent","#d44c91");else document.documentElement.style.setProperty("--accent","#6558d3");};
+db.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;await showApp();}});
+db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser){currentUser=session.user;await showApp();}});
+</script>
+</body></html>

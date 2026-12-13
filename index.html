@@ -1,5 +1,6 @@
 
 
+
 <!doctype html>
 <html lang="ro">
 <head>
@@ -17,19 +18,13 @@ input,textarea{width:100%;margin:5px 0 12px}textarea{min-height:100px;resize:ver
 .item{border-top:1px solid var(--line);padding:15px 0}.item:first-child{border:0}.item h3{margin:0 0 5px}.item img,.article-cover{max-width:100%;max-height:300px;object-fit:cover;border-radius:12px}.article-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.error{color:#d04444}.success{color:#16834b}
 .modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:22px}.modal h2{margin-top:0}.modal img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:12px;margin:12px 0}
 footer{text-align:center;padding:35px;color:var(--muted)}
-/* Feed comunitate */
 .post-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 3px 12px #00000008}
-.post-meta{color:var(--muted);font-size:13px;margin:2px 0 10px}
-.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
-.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
-.like-btn{background:transparent;color:var(--text);border:1px solid var(--line)}
-.like-btn.liked{color:#e04465;border-color:#e04465;background:#e0446510}
-.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
-.comment{padding:9px 11px;background:var(--bg);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}
-.comment-form{display:flex;gap:8px;align-items:center;margin-top:10px}
-.comment-form input{margin:0;flex:1;min-width:0}
-.comment-form button{flex:0 0 auto}
-@media(max-width:520px){.comment-form{align-items:stretch}.comment-form button{padding-left:10px;padding-right:10px}.post-card{padding:14px}}
+.post-meta{color:var(--muted);font-size:13px;margin:2px 0 10px}.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.like-btn{background:transparent;color:var(--text);border:1px solid var(--line)}.like-btn.liked{color:#e04465;border-color:#e04465;background:#e0446510}
+.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.comment{padding:9px 11px;background:var(--bg);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:8px;align-items:center;margin-top:10px}.comment-form input{margin:0;flex:1;min-width:0}.comment-form button{flex:0 0 auto}
+.voice-panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:var(--bg)}.voice-panel textarea{min-height:90px}.voice-controls{display:flex;gap:8px;flex-wrap:wrap}.voice-controls button{flex:0 0 auto}.voice-panel select{width:100%;margin:4px 0 10px}.voice-status{font-size:13px;color:var(--muted);margin:8px 0 0}
+@media(max-width:520px){.comment-form{align-items:stretch}.comment-form button{padding-left:10px;padding-right:10px}.post-card{padding:14px}.voice-controls button{flex:1}}
 </style>
 </head>
 <body>
@@ -111,12 +106,62 @@ async function loadPosts(){
     <button class="like-btn ${liked?"liked":""}" onclick="likePost('${p.id}')">${liked?"❤️ Apreciat":"♡ Like"}</button>
     <span class="muted">❤️ ${likes.length} aprecieri</span>
     <span class="muted">💬 ${comments.length} comentarii</span>
+    <button class="secondary" onclick="toggleVoice('${p.id}')">🎙️ Deschide vocea</button>
+   </div>
+   <div id="voice-${p.id}" class="voice-panel hidden">
+    <b>🔊 Cititor audio</b>
+    <p class="muted">Poți asculta postarea sau poți modifica textul înainte de redare.</p>
+    <textarea id="voiceText-${p.id}" aria-label="Text pentru citire">${escapeHtml(p.content||p.body||"")}</textarea>
+    <label for="voiceSelect-${p.id}">Voce disponibilă</label>
+    <select id="voiceSelect-${p.id}"><option value="">Se încarcă vocile…</option></select>
+    <div class="voice-controls">
+     <button onclick="speakPost('${p.id}')">▶️ Redă vocea</button>
+     <button class="secondary" onclick="pauseSpeech()">⏸️ Pauză</button>
+     <button class="secondary" onclick="resumeSpeech()">Continuă</button>
+     <button class="secondary" onclick="stopSpeech()">⏹️ Oprește</button>
+    </div>
+    <p id="voiceStatus-${p.id}" class="voice-status">Vocea folosește funcția audio a browserului. Nu este necesară o cheie API.</p>
    </div>
    <div class="comment-list">${comments.map(c=>`<div class="comment">↳ ${escapeHtml(c.content||c.body||"")}</div>`).join("")}</div>
    <div class="comment-form"><input id="comment-${p.id}" placeholder="Scrie un comentariu..." maxlength="2000"><button onclick="commentPost('${p.id}')">Trimite</button></div>
   </article>`;
  }).join("");
+ populateVoiceSelectors();
 }
+let availableVoices=[];
+function populateVoiceSelectors(){
+ if(!("speechSynthesis" in window))return;
+ availableVoices=window.speechSynthesis.getVoices();
+ document.querySelectorAll('[id^="voiceSelect-"]').forEach(select=>{
+  const previous=select.value;
+  select.innerHTML='<option value="">Română (automată)</option>'+availableVoices.map((v,i)=>`<option value="${i}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join("");
+  if(previous)select.value=previous;
+ });
+}
+if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=populateVoiceSelectors;}
+window.toggleVoice=id=>{
+ const panel=$("voice-"+id);const opening=panel.classList.contains("hidden");
+ document.querySelectorAll(".voice-panel").forEach(x=>x.classList.add("hidden"));
+ if(opening){panel.classList.remove("hidden");populateVoiceSelectors();}
+};
+window.speakPost=id=>{
+ if(!("speechSynthesis" in window)){alert("Browserul nu oferă funcția de citire audio. Încearcă Chrome sau Safari actualizat.");return;}
+ const text=$("voiceText-"+id).value.trim();
+ if(!text){$("voiceStatus-"+id).textContent="Scrie un text înainte de redare.";return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ const select=$("voiceSelect-"+id);
+ const voice=select.value!==""?availableVoices[Number(select.value)]:availableVoices.find(v=>v.lang.toLowerCase().startsWith("ro"));
+ if(voice){utterance.voice=voice;utterance.lang=voice.lang;}else{utterance.lang="ro-RO";}
+ utterance.rate=1;utterance.pitch=1;
+ utterance.onstart=()=>$("voiceStatus-"+id).textContent="Se redă textul…";
+ utterance.onend=()=>$("voiceStatus-"+id).textContent="Citirea s-a terminat.";
+ utterance.onerror=()=> $("voiceStatus-"+id).textContent="Redarea nu a reușit. Încearcă altă voce.";
+ window.speechSynthesis.speak(utterance);
+};
+window.pauseSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.pause();};
+window.resumeSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.resume();};
+window.stopSpeech=()=>{if("speechSynthesis" in window)window.speechSynthesis.cancel();};
 window.likePost=async id=>{
  const {data:existing,error:checkError}=await db.from("community_likes")
   .select("user_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();
@@ -134,7 +179,7 @@ window.commentPost=async id=>{
 };
 $("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPass").value});if(error)msg("authMsg",error.message,"error");else{currentUser=data.user;await showApp();}};
 $("register").onclick=async()=>{const {error}=await db.auth.signUp({email:$("regEmail").value,password:$("regPass").value,options:{data:{username:$("regName").value}}});if(error)msg("authMsg",error.message,"error");else msg("authMsg","Cont creat. Dacă ți se cere confirmarea emailului, verifică inboxul.","success");};
-$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+$("logout").onclick=async()=>{stopSpeech();await db.auth.signOut();location.reload();};
 $("publish").onclick=async()=>{const content=$("postText").value.trim();if(!content)return;if(!roleCanPost()){msg("postMsg","Rolul contului tău nu permite publicarea.","error");return;}const {error}=await db.from("community_posts").insert({content,user_id:currentUser.id});if(error)msg("postMsg",error.message,"error");else{$("postText").value="";msg("postMsg","Postare publicată!","success");await loadPosts();}};
 $("articleImageFile").onchange=e=>{selectedImage=e.target.files?.[0]||null;const preview=$("imagePreview");if(selectedImage){preview.src=URL.createObjectURL(selectedImage);preview.classList.remove("hidden");}else{preview.classList.add("hidden");preview.removeAttribute("src");}};
 $("saveArticle").onclick=async()=>{if(!roleCanAdmin()){msg("articleMsg","Doar OWNER și ADMIN pot publica articole.","error");return;}const title=$("articleTitle").value.trim();if(!title){msg("articleMsg","Scrie numele YouTuberului.","error");return;}let imageUrl=null;if(selectedImage){if(!selectedImage.type.startsWith("image/")){msg("articleMsg","Alege un fișier imagine.","error");return;}if(selectedImage.size>8*1024*1024){msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");return;}msg("articleMsg","Se încarcă imaginea…");const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{upsert:false,contentType:selectedImage.type});if(uploadError){msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");return;}imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;}

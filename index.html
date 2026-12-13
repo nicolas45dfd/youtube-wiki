@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="ro">
 <head>
@@ -16,6 +17,19 @@ input,textarea{width:100%;margin:5px 0 12px}textarea{min-height:100px;resize:ver
 .item{border-top:1px solid var(--line);padding:15px 0}.item:first-child{border:0}.item h3{margin:0 0 5px}.item img,.article-cover{max-width:100%;max-height:300px;object-fit:cover;border-radius:12px}.article-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.error{color:#d04444}.success{color:#16834b}
 .modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}.modal{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:22px}.modal h2{margin-top:0}.modal img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:12px;margin:12px 0}
 footer{text-align:center;padding:35px;color:var(--muted)}
+/* Feed comunitate */
+.post-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 3px 12px #00000008}
+.post-meta{color:var(--muted);font-size:13px;margin:2px 0 10px}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.post-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.like-btn{background:transparent;color:var(--text);border:1px solid var(--line)}
+.like-btn.liked{color:#e04465;border-color:#e04465;background:#e0446510}
+.comment-list{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.comment{padding:9px 11px;background:var(--bg);border-radius:10px;margin:7px 0;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:8px;align-items:center;margin-top:10px}
+.comment-form input{margin:0;flex:1;min-width:0}
+.comment-form button{flex:0 0 auto}
+@media(max-width:520px){.comment-form{align-items:stretch}.comment-form button{padding-left:10px;padding-right:10px}.post-card{padding:14px}}
 </style>
 </head>
 <body>
@@ -29,7 +43,7 @@ footer{text-align:center;padding:35px;color:var(--muted)}
 <section id="app" class="hidden">
 <div class="panel"><div class="tabs"><button class="active" data-tab="wiki">Enciclopedie</button><button data-tab="community">Comunitate</button><button data-tab="admin" id="adminTab" class="hidden">Administrare</button><button data-tab="members" id="membersTab" class="hidden">Gestionare membri</button></div></div>
 <section id="wiki" class="panel"><h2>Enciclopedia YouTuberilor</h2><div id="articles" class="muted">Se încarcă…</div></section>
-<section id="community" class="panel hidden"><h2>Comunitate</h2><textarea id="postText" placeholder="Scrie o postare..."></textarea><button id="publish">Publică</button><p id="postMsg" class="muted"></p><div id="posts"></div></section>
+<section id="community" class="panel"><h2>Comunitate</h2><textarea id="postText" placeholder="Scrie o postare..."></textarea><button id="publish">Publică</button><p id="postMsg" class="muted"></p><div id="posts"></div></section>
 <section id="admin" class="panel hidden"><h2>Administrare articole</h2><p class="muted">Doar OWNER și ADMIN pot publica și șterge articole.</p><label>Numele YouTuberului</label><input id="articleTitle"><label>Imagine de copertă</label><input id="articleImageFile" type="file" accept="image/*"><p class="muted">Alege o fotografie din telefon sau calculator. Imaginea va fi salvată online în spațiul Supabase.</p><img id="imagePreview" class="hidden" alt="Previzualizare imagine" style="max-width:220px;max-height:160px;object-fit:cover;margin:4px 0 12px"><label>Începutul</label><textarea id="beginning"></textarea><label>Ce l-a făcut viral</label><textarea id="viral"></textarea><label>Căderea</label><textarea id="fall"></textarea><label>Prezentul</label><textarea id="present"></textarea><button id="saveArticle">Salvează articolul</button><p id="articleMsg" class="muted"></p></section>
 <section id="members" class="panel hidden"><h2>Gestionare membri</h2><p class="muted" id="rankHelp"></p><div id="membersList">Se încarcă membrii…</div><p id="membersMsg" class="muted"></p></section>
 </section>
@@ -79,9 +93,45 @@ window.saveMemberRole=async id=>{
  msg("membersMsg","Rank actualizat cu succes!","success");
  await loadMembers();
 };
-async function loadPosts(){const {data,error}=await db.from("community_posts").select("*, profiles(username), community_comments(*)").order("created_at",{ascending:false});if(error){$("posts").textContent="Nu s-au putut încărca postările: "+error.message;return;}if(!data?.length){$("posts").textContent="Nu există încă postări.";return;}$("posts").innerHTML=data.map(p=>`<article class="item"><b>${escapeHtml(p.profiles?.username||"Membru")}</b><p>${escapeHtml(p.content||p.body||"")}</p><button class="secondary" onclick="likePost('${p.id}')">♡ Apreciază</button><div class="muted">${(p.community_comments||[]).length} comentarii</div><div>${(p.community_comments||[]).map(c=>`<p>↳ ${escapeHtml(c.content||c.body||"")}</p>`).join("")}</div><input id="comment-${p.id}" placeholder="Scrie un comentariu"><button onclick="commentPost('${p.id}')">Comentează</button></article>`).join("");}
-window.likePost=async id=>{const {error}=await db.from("community_likes").insert({post_id:id,user_id:currentUser.id});if(error&&error.code!=="23505")alert(error.message);};
-window.commentPost=async id=>{const el=$("comment-"+id);const {error}=await db.from("community_comments").insert({post_id:id,user_id:currentUser.id,content:el.value});if(error)alert(error.message);else{el.value="";await loadPosts();}};
+async function loadPosts(){
+ const {data,error}=await db.from("community_posts")
+  .select("*, profiles(username), community_comments(*), community_likes(user_id)")
+  .order("created_at",{ascending:false});
+ if(error){$("posts").textContent="Nu s-au putut încărca postările: "+error.message;return;}
+ if(!data?.length){$("posts").textContent="Nu există încă postări.";return;}
+ $("posts").innerHTML=data.map(p=>{
+  const likes=p.community_likes||[];
+  const comments=p.community_comments||[];
+  const liked=likes.some(l=>l.user_id===currentUser.id);
+  return `<article class="post-card">
+   <b>👤 ${escapeHtml(p.profiles?.username||"Membru")}</b>
+   <div class="post-meta">Postare în comunitate</div>
+   <p class="post-content">${escapeHtml(p.content||p.body||"")}</p>
+   <div class="post-actions">
+    <button class="like-btn ${liked?"liked":""}" onclick="likePost('${p.id}')">${liked?"❤️ Apreciat":"♡ Like"}</button>
+    <span class="muted">❤️ ${likes.length} aprecieri</span>
+    <span class="muted">💬 ${comments.length} comentarii</span>
+   </div>
+   <div class="comment-list">${comments.map(c=>`<div class="comment">↳ ${escapeHtml(c.content||c.body||"")}</div>`).join("")}</div>
+   <div class="comment-form"><input id="comment-${p.id}" placeholder="Scrie un comentariu..." maxlength="2000"><button onclick="commentPost('${p.id}')">Trimite</button></div>
+  </article>`;
+ }).join("");
+}
+window.likePost=async id=>{
+ const {data:existing,error:checkError}=await db.from("community_likes")
+  .select("user_id").eq("post_id",id).eq("user_id",currentUser.id).maybeSingle();
+ if(checkError){alert(checkError.message);return;}
+ if(existing){alert("Ai apreciat deja această postare! ❤️");return;}
+ const {error}=await db.from("community_likes").insert({post_id:id,user_id:currentUser.id});
+ if(error){alert(error.message);return;}
+ await loadPosts();
+};
+window.commentPost=async id=>{
+ const el=$("comment-"+id);const content=el.value.trim();
+ if(!content)return;
+ const {error}=await db.from("community_comments").insert({post_id:id,user_id:currentUser.id,content});
+ if(error)alert(error.message);else{el.value="";await loadPosts();}
+};
 $("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPass").value});if(error)msg("authMsg",error.message,"error");else{currentUser=data.user;await showApp();}};
 $("register").onclick=async()=>{const {error}=await db.auth.signUp({email:$("regEmail").value,password:$("regPass").value,options:{data:{username:$("regName").value}}});if(error)msg("authMsg",error.message,"error");else msg("authMsg","Cont creat. Dacă ți se cere confirmarea emailului, verifică inboxul.","success");};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
@@ -89,7 +139,7 @@ $("publish").onclick=async()=>{const content=$("postText").value.trim();if(!cont
 $("articleImageFile").onchange=e=>{selectedImage=e.target.files?.[0]||null;const preview=$("imagePreview");if(selectedImage){preview.src=URL.createObjectURL(selectedImage);preview.classList.remove("hidden");}else{preview.classList.add("hidden");preview.removeAttribute("src");}};
 $("saveArticle").onclick=async()=>{if(!roleCanAdmin()){msg("articleMsg","Doar OWNER și ADMIN pot publica articole.","error");return;}const title=$("articleTitle").value.trim();if(!title){msg("articleMsg","Scrie numele YouTuberului.","error");return;}let imageUrl=null;if(selectedImage){if(!selectedImage.type.startsWith("image/")){msg("articleMsg","Alege un fișier imagine.","error");return;}if(selectedImage.size>8*1024*1024){msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");return;}msg("articleMsg","Se încarcă imaginea…");const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{upsert:false,contentType:selectedImage.type});if(uploadError){msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");return;}imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;}
 const row={name:title,title,image_url:imageUrl,beginning:$("beginning").value,viral:$("viral").value,fall:$("fall").value,present:$("present").value};const {error}=await db.from("wiki_articles").insert(row);if(error)msg("articleMsg",error.message,"error");else{msg("articleMsg","Articol salvat!","success");$("articleTitle").value="";$("articleImageFile").value="";selectedImage=null;$("imagePreview").classList.add("hidden");["beginning","viral","fall","present"].forEach(id=>$(id).value="");await loadArticles();}};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="admin"&&!roleCanAdmin())return;if(b.dataset.tab==="members"&&!canManageRanks())return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin","members"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="members")await loadMembers();});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="admin"&&!roleCanAdmin())return;if(b.dataset.tab==="members"&&!canManageRanks())return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin","members"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="members")await loadMembers();if(b.dataset.tab==="community")await loadPosts();});
 $("theme").onchange=e=>{const v=e.target.value;document.documentElement.dataset.theme=v==="dark"?"dark":"";if(v==="blue")document.documentElement.style.setProperty("--accent","#2878c7");else if(v==="green")document.documentElement.style.setProperty("--accent","#21966a");else if(v==="pink")document.documentElement.style.setProperty("--accent","#d44c91");else document.documentElement.style.setProperty("--accent","#6558d3");};
 db.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;await showApp();}});
 db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser){currentUser=session.user;await showApp();}});

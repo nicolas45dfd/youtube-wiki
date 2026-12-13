@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ro">
 <head>
@@ -26,10 +27,11 @@ footer{text-align:center;padding:35px;color:var(--muted)}
 <div><h3>Cont nou</h3><label>Nume utilizator</label><input id="regName"><label>Email</label><input id="regEmail" type="email"><label>Parolă</label><input id="regPass" type="password"><button id="register">Înregistrare</button></div></div><p id="authMsg" class="muted"></p>
 </section>
 <section id="app" class="hidden">
-<div class="panel"><div class="tabs"><button class="active" data-tab="wiki">Enciclopedie</button><button data-tab="community">Comunitate</button><button data-tab="admin" id="adminTab" class="hidden">Administrare</button></div></div>
+<div class="panel"><div class="tabs"><button class="active" data-tab="wiki">Enciclopedie</button><button data-tab="community">Comunitate</button><button data-tab="admin" id="adminTab" class="hidden">Administrare</button><button data-tab="members" id="membersTab" class="hidden">Gestionare membri</button></div></div>
 <section id="wiki" class="panel"><h2>Enciclopedia YouTuberilor</h2><div id="articles" class="muted">Se încarcă…</div></section>
 <section id="community" class="panel hidden"><h2>Comunitate</h2><textarea id="postText" placeholder="Scrie o postare..."></textarea><button id="publish">Publică</button><p id="postMsg" class="muted"></p><div id="posts"></div></section>
 <section id="admin" class="panel hidden"><h2>Administrare articole</h2><p class="muted">Doar OWNER și ADMIN pot publica și șterge articole.</p><label>Numele YouTuberului</label><input id="articleTitle"><label>Imagine de copertă</label><input id="articleImageFile" type="file" accept="image/*"><p class="muted">Alege o fotografie din telefon sau calculator. Imaginea va fi salvată online în spațiul Supabase.</p><img id="imagePreview" class="hidden" alt="Previzualizare imagine" style="max-width:220px;max-height:160px;object-fit:cover;margin:4px 0 12px"><label>Începutul</label><textarea id="beginning"></textarea><label>Ce l-a făcut viral</label><textarea id="viral"></textarea><label>Căderea</label><textarea id="fall"></textarea><label>Prezentul</label><textarea id="present"></textarea><button id="saveArticle">Salvează articolul</button><p id="articleMsg" class="muted"></p></section>
+<section id="members" class="panel hidden"><h2>Gestionare membri</h2><p class="muted" id="rankHelp"></p><div id="membersList">Se încarcă membrii…</div><p id="membersMsg" class="muted"></p></section>
 </section>
 </main>
 <div id="articleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><div class="row"><h2 id="modalTitle"></h2><button id="closeModal" class="secondary" style="flex:0 0 auto">Închide ✕</button></div><div id="modalBody"></div></div></div>
@@ -43,9 +45,10 @@ let currentUser=null,currentRole="MEMBRU",selectedImage=null,articlesCache=[];
 const $=id=>document.getElementById(id);
 function msg(id,text,cls="muted"){$(id).textContent=text;$(id).className=cls;}
 function escapeHtml(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function roleCanPost(){return ["OWNER","ADMIN","STAFF"].includes(currentRole)}
-function roleCanAdmin(){return ["OWNER","ADMIN"].includes(currentRole)}
-async function loadProfile(){const {data,error}=await db.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error);currentRole=data?.role||"MEMBRU";$("who").textContent=(data?.username||currentUser.email)+" · "+currentRole;$("adminTab").classList.toggle("hidden",!roleCanAdmin());}
+function roleCanPost(){return ["OWNER","CO_FONDATOR","ADMIN","LIDER_STAFF","STAFF"].includes(currentRole)}
+function roleCanAdmin(){return ["OWNER","CO_FONDATOR","ADMIN"].includes(currentRole)}
+function canManageRanks(){return ["OWNER","CO_FONDATOR"].includes(currentRole)}
+async function loadProfile(){const {data,error}=await db.from("profiles").select("username,role").eq("id",currentUser.id).maybeSingle();if(error)console.warn(error);currentRole=data?.role||"MEMBRU";$("who").textContent=(data?.username||currentUser.email)+" · "+currentRole;$("adminTab").classList.toggle("hidden",!roleCanAdmin());$("membersTab").classList.toggle("hidden",!canManageRanks());}
 async function showApp(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");await loadProfile();await loadArticles();await loadPosts();}
 async function loadArticles(){const {data,error}=await db.from("wiki_articles").select("*").order("created_at",{ascending:false});if(error){$("articles").textContent="Nu s-au putut încărca articolele: "+error.message;return;}articlesCache=data||[];if(!articlesCache.length){$("articles").textContent="Încă nu există articole. Revino curând!";return;}
 $("articles").innerHTML=articlesCache.map(a=>`<article class="item"><h3>${escapeHtml(a.title||a.name||"Articol")}</h3>${a.image_url?`<img src="${escapeHtml(a.image_url)}" alt="${escapeHtml(a.title||a.name||"Imagine articol")}">`:""}<p>${escapeHtml((a.beginning||"").slice(0,180))}${(a.beginning||"").length>180?"…":""}</p><div class="article-actions"><button class="secondary" onclick="openArticle('${a.id}')">Deschide articolul</button>${roleCanAdmin()?`<button class="danger" onclick="deleteArticle('${a.id}')">Șterge articol</button>`:""}</div></article>`).join("");}
@@ -53,6 +56,29 @@ window.openArticle=id=>{const a=articlesCache.find(x=>String(x.id)===String(id))
 $("closeModal").onclick=()=>$("articleModal").classList.add("hidden");
 $("articleModal").addEventListener("click",e=>{if(e.target===$("articleModal"))$("articleModal").classList.add("hidden");});
 window.deleteArticle=async id=>{if(!roleCanAdmin()){alert("Nu ai permisiunea să ștergi articole.");return;}const a=articlesCache.find(x=>String(x.id)===String(id));if(!a)return;if(!confirm(`Sigur vrei să ștergi articolul „${a.title||a.name||"Articol"}”?`))return;const {error}=await db.from("wiki_articles").delete().eq("id",id);if(error){alert("Nu s-a putut șterge articolul: "+error.message+"\\nVerifică politica RLS pentru DELETE din instrucțiunile primite.");return;}await loadArticles();};
+async function loadMembers(){
+ if(!canManageRanks())return;
+ $("rankHelp").textContent=currentRole==="OWNER"?"Ca OWNER poți acorda și elimina orice rank.":"Ca CO-FONDATOR poți gestiona rank-urile membrilor, dar nu poți modifica OWNER sau CO-FONDATOR.";
+ $("membersList").textContent="Se încarcă membrii…";
+ const {data,error}=await db.rpc("get_member_management_list");
+ if(error){$("membersList").textContent="Nu pot încărca membrii: "+error.message;return;}
+ if(!data?.length){$("membersList").textContent="Nu există membri de afișat.";return;}
+ const allowed=currentRole==="OWNER"?["MEMBRU","STAFF","LIDER_STAFF","ADMIN","CO_FONDATOR","OWNER"]:["MEMBRU","STAFF","LIDER_STAFF","ADMIN"];
+ $("membersList").innerHTML=data.map(u=>{
+   const protectedUser=["OWNER","CO_FONDATOR"].includes(u.role);
+   const disabled=currentRole!=="OWNER"&&protectedUser;
+   const opts=allowed.map(r=>`<option value="${r}" ${u.role===r?"selected":""}>${r.replace("_"," ")}</option>`).join("");
+   return `<div class="item"><div class="row"><div><b>${escapeHtml(u.username||"Utilizator")}</b><div class="muted">${escapeHtml(u.role||"MEMBRU")}</div></div><div><select id="rank-${u.id}" ${disabled?"disabled":""}>${opts}</select></div><div><button ${disabled?"disabled":""} onclick="saveMemberRole('${u.id}')">Salvează rank</button></div></div></div>`;
+ }).join("");
+}
+window.saveMemberRole=async id=>{
+ if(!canManageRanks())return;
+ const newRole=$("rank-"+id).value;
+ const {error}=await db.rpc("set_member_role",{target_user_id:id,new_role:newRole});
+ if(error){msg("membersMsg","Nu am putut schimba rank-ul: "+error.message,"error");return;}
+ msg("membersMsg","Rank actualizat cu succes!","success");
+ await loadMembers();
+};
 async function loadPosts(){const {data,error}=await db.from("community_posts").select("*, profiles(username), community_comments(*)").order("created_at",{ascending:false});if(error){$("posts").textContent="Nu s-au putut încărca postările: "+error.message;return;}if(!data?.length){$("posts").textContent="Nu există încă postări.";return;}$("posts").innerHTML=data.map(p=>`<article class="item"><b>${escapeHtml(p.profiles?.username||"Membru")}</b><p>${escapeHtml(p.content||p.body||"")}</p><button class="secondary" onclick="likePost('${p.id}')">♡ Apreciază</button><div class="muted">${(p.community_comments||[]).length} comentarii</div><div>${(p.community_comments||[]).map(c=>`<p>↳ ${escapeHtml(c.content||c.body||"")}</p>`).join("")}</div><input id="comment-${p.id}" placeholder="Scrie un comentariu"><button onclick="commentPost('${p.id}')">Comentează</button></article>`).join("");}
 window.likePost=async id=>{const {error}=await db.from("community_likes").insert({post_id:id,user_id:currentUser.id});if(error&&error.code!=="23505")alert(error.message);};
 window.commentPost=async id=>{const el=$("comment-"+id);const {error}=await db.from("community_comments").insert({post_id:id,user_id:currentUser.id,content:el.value});if(error)alert(error.message);else{el.value="";await loadPosts();}};
@@ -63,7 +89,7 @@ $("publish").onclick=async()=>{const content=$("postText").value.trim();if(!cont
 $("articleImageFile").onchange=e=>{selectedImage=e.target.files?.[0]||null;const preview=$("imagePreview");if(selectedImage){preview.src=URL.createObjectURL(selectedImage);preview.classList.remove("hidden");}else{preview.classList.add("hidden");preview.removeAttribute("src");}};
 $("saveArticle").onclick=async()=>{if(!roleCanAdmin()){msg("articleMsg","Doar OWNER și ADMIN pot publica articole.","error");return;}const title=$("articleTitle").value.trim();if(!title){msg("articleMsg","Scrie numele YouTuberului.","error");return;}let imageUrl=null;if(selectedImage){if(!selectedImage.type.startsWith("image/")){msg("articleMsg","Alege un fișier imagine.","error");return;}if(selectedImage.size>8*1024*1024){msg("articleMsg","Imaginea trebuie să fie mai mică de 8 MB.","error");return;}msg("articleMsg","Se încarcă imaginea…");const safeName=selectedImage.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error:uploadError}=await db.storage.from("wiki-images").upload(path,selectedImage,{upsert:false,contentType:selectedImage.type});if(uploadError){msg("articleMsg","Eroare la încărcarea imaginii: "+uploadError.message,"error");return;}imageUrl=db.storage.from("wiki-images").getPublicUrl(path).data.publicUrl;}
 const row={name:title,title,image_url:imageUrl,beginning:$("beginning").value,viral:$("viral").value,fall:$("fall").value,present:$("present").value};const {error}=await db.from("wiki_articles").insert(row);if(error)msg("articleMsg",error.message,"error");else{msg("articleMsg","Articol salvat!","success");$("articleTitle").value="";$("articleImageFile").value="";selectedImage=null;$("imagePreview").classList.add("hidden");["beginning","viral","fall","present"].forEach(id=>$(id).value="");await loadArticles();}};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="admin"&&!roleCanAdmin())return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{if(b.dataset.tab==="admin"&&!roleCanAdmin())return;if(b.dataset.tab==="members"&&!canManageRanks())return;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["wiki","community","admin","members"].forEach(t=>$(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="members")await loadMembers();});
 $("theme").onchange=e=>{const v=e.target.value;document.documentElement.dataset.theme=v==="dark"?"dark":"";if(v==="blue")document.documentElement.style.setProperty("--accent","#2878c7");else if(v==="green")document.documentElement.style.setProperty("--accent","#21966a");else if(v==="pink")document.documentElement.style.setProperty("--accent","#d44c91");else document.documentElement.style.setProperty("--accent","#6558d3");};
 db.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;await showApp();}});
 db.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser){currentUser=session.user;await showApp();}});
